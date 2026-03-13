@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RetrouvApp – Objets Perdus & Trouvés</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:#f5f4f0;color:#1a1a18;min-height:100vh}
+.app{max-width:980px;margin:0 auto;padding:1.5rem 1rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.25rem;border-bottom:1px solid #e3e1d8;flex-wrap:wrap;gap:10px}
+.logo{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.wallet-chip{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid #e3e1d8;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:500}
+.nav-tabs{display:flex;gap:4px;background:#fff;border:1px solid #e3e1d8;border-radius:12px;padding:4px}
+.tab-btn{padding:7px 14px;border:none;cursor:pointer;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;background:transparent;color:#666;transition:all .15s}
+.tab-btn.active{background:#f5f4f0;color:#1a1a18;border:1px solid #ccc}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+@media(max-width:600px){.stats-row{grid-template-columns:repeat(2,1fr)}}
+.stat-card{background:#ece9e0;border-radius:8px;padding:14px 16px;text-align:center}
+.stat-num{font-size:22px;font-weight:600;margin-bottom:4px}
+.stat-label{font-size:11px;color:#666}
+.green{color:#0F6E56}.amber{color:#BA7517}.blue{color:#185FA5}.gold{color:#9a6c00}
+.search-bar{display:flex;gap:8px;margin-bottom:1.25rem;flex-wrap:wrap}
+.search-bar input{flex:1;min-width:160px;padding:9px 14px;border:1px solid #ddd;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;background:#fff}
+.search-bar input:focus{outline:none;border-color:#1D9E75}
+.filter-select{padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;background:#fff;cursor:pointer}
+.btn-primary{padding:9px 18px;background:#1D9E75;color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;transition:opacity .15s}
+.btn-primary:hover{opacity:.88}
+.btn-cancel{padding:9px 18px;background:transparent;border:1px solid #ccc;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;color:#333}
+.btn-gold{padding:9px 18px;background:#BA7517;color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity .15s}
+.btn-gold:hover{opacity:.88}
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.item-card{background:#fff;border:1px solid #e3e1d8;border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .1s;position:relative}
+.item-card:hover{border-color:#aaa;transform:translateY(-2px)}
+.reward-ribbon{position:absolute;top:10px;right:10px;background:#BA7517;color:white;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px}
+.item-img{height:120px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#f5f4f0}
+.item-body{padding:13px}
+.item-badges{display:flex;gap:6px;margin-bottom:8px;align-items:center;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:500;padding:3px 9px;border-radius:20px}
+.badge-lost{background:#FAECE7;color:#993C1D}
+.badge-found{background:#E1F5EE;color:#0F6E56}
+.badge-resolved{background:#E6F1FB;color:#185FA5}
+.badge-reward{background:#FAEEDA;color:#854F0B}
+.item-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:600;margin-bottom:5px}
+.item-meta{font-size:12px;color:#888;display:flex;flex-direction:column;gap:3px}
+.item-footer{padding:9px 13px;border-top:1px solid #eee;display:flex;align-items:center;justify-content:space-between}
+.contact-btn{font-size:12px;font-weight:500;padding:5px 12px;background:transparent;border:1px solid #ccc;border-radius:8px;color:#333;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .12s}
+.contact-btn:hover{background:#f5f4f0}
+.date-tag{font-size:11px;color:#aaa}
+.form-card{background:#fff;border:1px solid #e3e1d8;border-radius:12px;padding:1.5rem}
+.form-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:600;margin-bottom:1.25rem}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:520px){.form-row{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-label{font-size:13px;font-weight:500;color:#555}
+.form-input,.form-select,.form-textarea{padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;background:#fff;transition:border-color .12s;color:#1a1a18}
+.form-input:focus,.form-select:focus,.form-textarea:focus{outline:none;border-color:#1D9E75}
+.form-textarea{resize:vertical;min-height:80px}
+.type-toggle{display:flex;gap:8px;margin-bottom:14px}
+.type-btn{flex:1;padding:10px;border:1px solid #ccc;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;background:transparent;color:#888;transition:all .15s}
+.type-btn.active-lost{background:#FAECE7;color:#993C1D;border-color:#F0997B}
+.type-btn.active-found{background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:5px}
+.emoji-opt{width:40px;height:40px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:1px solid #ddd;border-radius:8px;transition:border-color .12s}
+.emoji-opt.selected{border-color:#1D9E75;background:#E1F5EE}
+.form-submit{margin-top:1rem;display:flex;justify-content:flex-end;gap:10px}
+.reward-section{background:#FAEEDA;border:1px solid #FAC775;border-radius:10px;padding:14px;margin-bottom:14px}
+.reward-section-title{font-size:13px;font-weight:600;color:#854F0B;margin-bottom:10px}
+.reward-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.reward-preset{padding:6px 14px;border:1px solid #EF9F27;border-radius:20px;background:#fff;color:#854F0B;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .12s}
+.reward-preset:hover,.reward-preset.active{background:#BA7517;color:white;border-color:#BA7517}
+.reward-input-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.reward-currency{font-size:14px;font-weight:500;color:#854F0B}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);align-items:center;justify-content:center;z-index:100}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:14px;padding:1.5rem;width:94%;max-width:460px;border:1px solid #ddd;max-height:92vh;overflow-y:auto}
+.modal-emoji{font-size:54px;text-align:center;margin:10px 0}
+.modal-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:600}
+.modal-detail{font-size:13px;color:#666;margin-bottom:6px}
+.modal-contact-info{margin-top:14px;padding:12px;background:#f5f4f0;border-radius:8px;font-size:13px}
+.reward-box{margin-top:14px;background:#FAEEDA;border:1px solid #FAC775;border-radius:10px;padding:14px}
+.reward-box-title{font-size:11px;font-weight:600;color:#854F0B;margin-bottom:6px;letter-spacing:.05em}
+.reward-amount{font-size:26px;font-weight:700;color:#BA7517;margin-bottom:4px}
+.reward-note{font-size:11px;color:#9a6c00}
+.pay-steps{display:flex;gap:6px;margin-bottom:16px}
+.pay-step{flex:1;text-align:center;font-size:11px;color:#aaa;padding-bottom:8px;border-bottom:2px solid #eee}
+.pay-step.active{color:#BA7517;border-color:#BA7517;font-weight:500}
+.pay-step.done{color:#0F6E56;border-color:#1D9E75}
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.method-card{border:1px solid #ddd;border-radius:10px;padding:14px;text-align:center;cursor:pointer;transition:all .15s}
+.method-card:hover{border-color:#BA7517}
+.method-card.selected{border-color:#BA7517;background:#FAEEDA}
+.method-icon{font-size:28px;margin-bottom:6px}
+.method-name{font-size:13px;font-weight:500}
+.method-sub{font-size:11px;color:#888}
+.pay-summary{background:#f5f4f0;border-radius:8px;padding:12px;margin-bottom:14px;font-size:13px}
+.pay-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #eee}
+.pay-row:last-child{border:none;font-weight:600;font-size:14px;padding-top:8px}
+.confirm-animation{text-align:center;padding:20px}
+.confirm-check{font-size:56px;margin-bottom:10px}
+.confirm-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:600;margin-bottom:6px}
+.confirm-sub{font-size:13px;color:#666}
+.modal-footer{display:flex;justify-content:flex-end;margin-top:14px;gap:8px}
+.btn-resolve{padding:9px 16px;background:#1D9E75;color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer}
+.leaderboard{display:flex;flex-direction:column;gap:10px}
+.collector-card{background:#fff;border:1px solid #e3e1d8;border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:14px}
+.collector-rank{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;width:32px;text-align:center;color:#aaa}
+.r1{color:#f5c400}.r2{color:#aaa}.r3{color:#cd7c3a}
+.collector-avatar{width:44px;height:44px;border-radius:50%;background:#E1F5EE;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:600;color:#0F6E56;flex-shrink:0}
+.collector-info{flex:1}
+.collector-name{font-weight:500;font-size:15px;margin-bottom:3px}
+.collector-stats{font-size:12px;color:#888}
+.collector-earned{font-family:'Syne',sans-serif;font-size:16px;font-weight:600;color:#BA7517;white-space:nowrap}
+.empty-state{text-align:center;padding:3rem 1rem;color:#888;grid-column:1/-1}
+.empty-state .big-icon{font-size:48px;margin-bottom:12px}
+.toast{position:fixed;bottom:24px;right:24px;background:#1D9E75;color:white;padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;opacity:0;transform:translateY(10px);transition:all .25s;pointer-events:none;z-index:300}
+.toast.show{opacity:1;transform:translateY(0)}
+.section-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#aaa;margin-bottom:8px}
+
+/* LOGIN SCREEN */
+.login-screen{position:fixed;inset:0;background:#f5f4f0;display:flex;align-items:center;justify-content:center;z-index:500}
+.login-card{background:#fff;border:1px solid #e3e1d8;border-radius:16px;padding:2rem;width:94%;max-width:380px;text-align:center}
+.login-logo{display:flex;justify-content:center;margin-bottom:0.75rem}
+.login-logo svg{width:28px;height:28px;fill:none;stroke:white;stroke-width:2}
+.login-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px}
+.login-sub{font-size:13px;color:#888;margin-bottom:1.5rem}
+.login-input-wrap{position:relative;margin-bottom:12px}
+.login-input{width:100%;padding:11px 44px 11px 14px;border:1px solid #ddd;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;background:#fff;transition:border-color .12s}
+.login-input:focus{outline:none;border-color:#1D9E75}
+.login-input.error{border-color:#E24B4A;background:#FCEBEB}
+.eye-btn{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:18px;color:#aaa}
+.login-btn{width:100%;padding:12px;background:#1D9E75;color:white;border:none;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:opacity .15s;margin-top:4px}
+.login-btn:hover{opacity:.88}
+.login-error{font-size:12px;color:#E24B4A;margin-top:6px;display:none}
+.login-error.show{display:block}
+.login-hint{font-size:11px;color:#bbb;margin-top:1rem}
+.admin-badge{display:inline-flex;align-items:center;gap:5px;background:#E1F5EE;color:#0F6E56;font-size:12px;font-weight:500;padding:4px 10px;border-radius:20px;cursor:default}
+.logout-btn{background:transparent;border:1px solid #ddd;border-radius:20px;padding:5px 12px;font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;color:#666;transition:background .12s}
+.logout-btn:hover{background:#f5f4f0}
+.tab-btn-locked{opacity:.45;cursor:not-allowed !important}
+.locked-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);align-items:center;justify-content:center;z-index:200}
+.locked-overlay.open{display:flex}
+.locked-box{background:#fff;border-radius:14px;padding:2rem;width:90%;max-width:340px;text-align:center}
+.locked-icon{font-size:48px;margin-bottom:10px}
+.locked-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:600;margin-bottom:6px}
+.locked-sub{font-size:13px;color:#666;margin-bottom:1.25rem}
+.locked-input-wrap{position:relative;margin-bottom:10px}
+.locked-input{width:100%;padding:10px 40px 10px 12px;border:1px solid #ddd;border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;background:#fff}
+.locked-input:focus{outline:none;border-color:#1D9E75}
+.locked-input.error{border-color:#E24B4A;background:#FCEBEB}
+.locked-eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:#aaa}
+.locked-error{font-size:12px;color:#E24B4A;margin-bottom:8px;display:none}
+.locked-error.show{display:block}
+
+/* PHOTO UPLOAD */
+.photo-upload-area{border:2px dashed #ddd;border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:border-color .15s;background:#fafafa;position:relative}
+.photo-upload-area:hover{border-color:#1D9E75}
+.photo-upload-area input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.photo-upload-icon{font-size:28px;margin-bottom:6px}
+.photo-upload-label{font-size:13px;color:#888}
+.photo-upload-label strong{color:#1D9E75}
+.photo-preview-wrap{position:relative;display:inline-block;margin-top:10px}
+.photo-preview{width:100%;max-height:200px;object-fit:cover;border-radius:8px;display:block}
+.photo-remove{position:absolute;top:6px;right:6px;background:rgba(0,0,0,.55);color:white;border:none;border-radius:50%;width:26px;height:26px;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+
+/* CARD image */
+.item-img-photo{height:150px;width:100%;object-fit:cover;display:block}
+.item-img-fallback{height:120px;display:flex;align-items:center;justify-content:center;font-size:50px;background:#f5f4f0}
+
+/* MODAL photo */
+.modal-photo{width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-bottom:14px;display:block}
+.modal-photo-gallery{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.modal-thumb{width:80px;height:80px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:border-color .12s}
+.modal-thumb.active{border-color:#1D9E75}
+.modal-thumb:hover{border-color:#aaa}
+</style>
+</head>
+<body>
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo" style="background:none;width:auto;height:auto;border-radius:0;margin-bottom:0.5rem">
+      <svg width="72" height="72" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="22" fill="#0e3d2e"/>
+        <circle cx="46" cy="46" r="26" fill="#1D9E75"/>
+        <circle cx="46" cy="46" r="19" fill="#0e3d2e"/>
+        <circle cx="46" cy="46" r="19" fill="none" stroke="#2ec991" stroke-width="1.5"/>
+        <ellipse cx="46" cy="40" rx="7" ry="7" fill="#ffffff"/>
+        <ellipse cx="46" cy="40" rx="3.5" ry="3.5" fill="#1D9E75"/>
+        <path d="M39 51 Q46 61 53 51" fill="#ffffff"/>
+        <line x1="65" y1="64" x2="76" y2="75" stroke="#1D9E75" stroke-width="7" stroke-linecap="round"/>
+        <line x1="65" y1="64" x2="76" y2="75" stroke="#2ec991" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="28" cy="28" r="2" fill="#2ec991" opacity="0.7"/>
+        <circle cx="64" cy="25" r="1.5" fill="#2ec991" opacity="0.6"/>
+      </svg>
+    </div>
+    <div class="login-title">Retrouv<span style="color:#1D9E75">App</span></div>
+    <div class="login-sub">Espace administrateur — accès réservé</div>
+    <div class="login-input-wrap">
+      <input type="password" class="login-input" id="login-pwd" placeholder="Mot de passe admin" onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button class="eye-btn" onclick="toggleLoginEye()" id="eye-login">👁</button>
+    </div>
+    <div class="login-error" id="login-error">Mot de passe incorrect. Réessayez.</div>
+    <button class="login-btn" onclick="doLogin()">Se connecter</button>
+    <div class="login-hint">Visiteurs : consultez les annonces librement<br>sans connexion via le bouton ci-dessous</div>
+    <button class="btn-cancel" style="margin-top:10px;width:100%" onclick="enterVisitor()">Continuer comme visiteur →</button>
+  </div>
+</div>
+
+<!-- LOCKED MODAL (for visitors trying to publish) -->
+<div class="locked-overlay" id="locked-overlay" onclick="if(event.target.id==='locked-overlay')document.getElementById('locked-overlay').classList.remove('open')">
+  <div class="locked-box">
+    <div class="locked-icon">🔒</div>
+    <div class="locked-title">Accès réservé à l'admin</div>
+    <div class="locked-sub">Seul l'administrateur peut publier des annonces. Entrez le mot de passe pour continuer.</div>
+    <div class="locked-input-wrap">
+      <input type="password" class="locked-input" id="locked-pwd" placeholder="Mot de passe admin" onkeydown="if(event.key==='Enter')doLockedLogin()"/>
+      <button class="locked-eye" onclick="toggleLockedEye()">👁</button>
+    </div>
+    <div class="locked-error" id="locked-error">Mot de passe incorrect.</div>
+    <button class="btn-primary" style="width:100%;padding:10px" onclick="doLockedLogin()">Se connecter</button>
+    <button class="btn-cancel" style="width:100%;margin-top:8px" onclick="document.getElementById('locked-overlay').classList.remove('open')">Annuler</button>
+  </div>
+</div>
+
+<div class="app">
+  <div class="header">
+    <div class="logo">
+      <svg width="44" height="44" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect width="100" height="100" rx="18" fill="#0e3d2e"/>
+        <circle cx="46" cy="46" r="26" fill="#1D9E75"/>
+        <circle cx="46" cy="46" r="19" fill="#0e3d2e"/>
+        <circle cx="46" cy="46" r="19" fill="none" stroke="#2ec991" stroke-width="1.5"/>
+        <ellipse cx="46" cy="40" rx="7" ry="7" fill="#ffffff"/>
+        <ellipse cx="46" cy="40" rx="3.5" ry="3.5" fill="#1D9E75"/>
+        <path d="M39 51 Q46 61 53 51" fill="#ffffff"/>
+        <line x1="65" y1="64" x2="76" y2="75" stroke="#1D9E75" stroke-width="7" stroke-linecap="round"/>
+        <line x1="65" y1="64" x2="76" y2="75" stroke="#2ec991" stroke-width="2.5" stroke-linecap="round"/>
+        <circle cx="28" cy="28" r="2" fill="#2ec991" opacity="0.7"/>
+        <circle cx="64" cy="25" r="1.5" fill="#2ec991" opacity="0.6"/>
+      </svg>
+      <span style="font-family:'Syne',sans-serif;font-size:20px;font-weight:700">Retrouv<span style="color:#1D9E75">App</span></span>
+    </div>
+    <div class="header-right">
+      <div class="wallet-chip" id="wallet-chip" style="display:none">💰 Solde : <strong id="wallet-display">25 000 FCFA</strong></div>
+      <div id="admin-badge-wrap" style="display:none"><span class="admin-badge">🛡 Admin</span></div>
+      <button class="logout-btn" id="logout-btn" style="display:none" onclick="doLogout()">Déconnexion</button>
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('liste')">Annonces</button>
+        <button class="tab-btn" id="publish-tab-btn" onclick="handlePublishClick()">+ Publier</button>
+        <button class="tab-btn" onclick="switchTab('collecteurs')">Collecteurs</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-liste">
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num amber" id="count-lost">0</div><div class="stat-label">Objets perdus</div></div>
+      <div class="stat-card"><div class="stat-num green" id="count-found">0</div><div class="stat-label">Objets trouvés</div></div>
+      <div class="stat-card"><div class="stat-num blue" id="count-resolved">0</div><div class="stat-label">Retrouvés</div></div>
+      <div class="stat-card"><div class="stat-num gold" id="count-rewards">0</div><div class="stat-label">FCFA versés</div></div>
+    </div>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Rechercher un objet, un lieu..." oninput="renderCards()"/>
+      <select class="filter-select" id="filter-type" onchange="renderCards()">
+        <option value="all">Tous</option>
+        <option value="lost">Perdus</option>
+        <option value="found">Trouvés</option>
+        <option value="resolved">Retrouvés</option>
+      </select>
+      <select class="filter-select" id="filter-cat" onchange="renderCards()">
+        <option value="all">Catégorie</option>
+        <option value="Accessoire">Accessoires</option>
+        <option value="Electronique">Électronique</option>
+        <option value="Document">Documents</option>
+        <option value="Animal">Animaux</option>
+        <option value="Autre">Autre</option>
+      </select>
+    </div>
+    <div class="items-grid" id="items-grid"></div>
+  </div>
+
+  <div id="tab-publier" style="display:none">
+    <div class="form-card">
+      <div class="form-title">Publier une annonce</div>
+      <div class="type-toggle">
+        <button class="type-btn active-lost" id="btn-lost" onclick="setType('lost')">Objet perdu</button>
+        <button class="type-btn" id="btn-found" onclick="setType('found')">Objet trouvé</button>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Titre *</label><input type="text" class="form-input" id="f-title" placeholder="ex: Portefeuille noir"/></div>
+        <div class="form-group"><label class="form-label">Catégorie</label><select class="form-select" id="f-cat"><option>Accessoire</option><option>Electronique</option><option>Document</option><option>Animal</option><option>Autre</option></select></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label class="form-label">Description</label><textarea class="form-textarea" id="f-desc" placeholder="Décrivez l'objet, ses caractéristiques..."></textarea></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Lieu</label><input type="text" class="form-input" id="f-lieu" placeholder="ex: Gare centrale"/></div>
+        <div class="form-group"><label class="form-label">Date</label><input type="date" class="form-input" id="f-date"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Votre nom</label><input type="text" class="form-input" id="f-name" placeholder="Prénom Nom"/></div>
+        <div class="form-group"><label class="form-label">Contact (tél / email)</label><input type="text" class="form-input" id="f-contact" placeholder="07... ou email@..."/></div>
+      </div>
+      <div class="reward-section">
+        <div class="reward-section-title">🏆 Récompense pour le collecteur</div>
+        <div class="section-label">Montants suggérés</div>
+        <div class="reward-presets">
+          <button class="reward-preset active" onclick="setPreset(0)">Sans récompense</button>
+          <button class="reward-preset" onclick="setPreset(1000)">1 000 FCFA</button>
+          <button class="reward-preset" onclick="setPreset(2000)">2 000 FCFA</button>
+          <button class="reward-preset" onclick="setPreset(3000)">3 000 FCFA</button>
+          <button class="reward-preset" onclick="setPreset(5000)">5 000 FCFA</button>
+        </div>
+        <div class="reward-input-row">
+          <span class="reward-currency">Montant personnalisé :</span>
+          <input type="number" class="form-input" id="f-reward" placeholder="0" min="0" max="5000" style="width:130px" oninput="clampReward()"/>
+          <span class="reward-currency">FCFA</span>
+        </div>
+        <div style="margin-top:8px;font-size:11px;color:#9a6c00">Plafond : 5 000 FCFA maximum. Versée au collecteur dès confirmation. Commission plateforme : 5%.</div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Photos de l'objet (jusqu'à 3)</label>
+        <div class="photo-upload-area" id="upload-area">
+          <input type="file" id="f-photos" accept="image/*" multiple onchange="handlePhotos(event)"/>
+          <div class="photo-upload-icon">📷</div>
+          <div class="photo-upload-label">Cliquez ou glissez des photos<br><strong>JPG, PNG, WEBP</strong> — max 3 images</div>
+        </div>
+        <div id="photo-previews" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px"><label class="form-label">Icône (si pas de photo)</label><div class="emoji-grid" id="emoji-grid"></div></div>
+      <div class="form-submit">
+        <button class="btn-cancel" onclick="switchTab('liste')">Annuler</button>
+        <button class="btn-primary" onclick="submitForm()">Publier l'annonce</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-collecteurs" style="display:none">
+    <div style="margin-bottom:1.25rem">
+      <div class="form-title">Classement des collecteurs</div>
+      <div style="font-size:13px;color:#888">Membres ayant retrouvé le plus d'objets et reçu le plus de récompenses.</div>
+    </div>
+    <div class="leaderboard" id="leaderboard"></div>
+  </div>
+</div>
+
+<!-- DETAIL MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div id="modal-photo-section"></div>
+    <div id="modal-emoji" style="font-size:54px;text-align:center;margin:10px 0"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div class="modal-title" id="modal-title"></div>
+      <span class="badge" id="modal-badge"></span>
+    </div>
+    <div class="modal-detail"><strong>Catégorie :</strong> <span id="modal-cat"></span></div>
+    <div class="modal-detail"><strong>Lieu :</strong> <span id="modal-lieu"></span></div>
+    <div class="modal-detail"><strong>Date :</strong> <span id="modal-date"></span></div>
+    <div class="modal-detail" style="margin-top:6px"><strong>Description :</strong><br><span id="modal-desc" style="display:block;margin-top:4px;line-height:1.5;color:#444"></span></div>
+    <div class="modal-contact-info">
+      <div style="font-size:11px;font-weight:600;color:#777;margin-bottom:4px;letter-spacing:.05em">DÉCLARANT</div>
+      <div style="font-weight:500" id="modal-name"></div>
+      <div style="color:#666" id="modal-contact"></div>
+    </div>
+    <div class="reward-box" id="modal-reward-box">
+      <div class="reward-box-title">🏆 RÉCOMPENSE OFFERTE</div>
+      <div class="reward-amount" id="modal-reward-amount"></div>
+      <div class="reward-note">Versée au collecteur après confirmation de restitution</div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn-cancel" onclick="document.getElementById('modal').classList.remove('open')">Fermer</button>
+      <button class="btn-resolve" id="btn-resolve" onclick="openPayModal()">✓ Confirmer & Récompenser</button>
+    </div>
+  </div>
+</div>
+
+<!-- PAY MODAL -->
+<div class="modal-overlay" id="pay-modal" onclick="closePayModal(event)">
+  <div class="modal-box">
+    <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:600;margin-bottom:14px">Payer la récompense</div>
+    <div class="pay-steps">
+      <div class="pay-step active" id="step1-label">1. Méthode</div>
+      <div class="pay-step" id="step2-label">2. Confirmation</div>
+      <div class="pay-step" id="step3-label">3. Reçu</div>
+    </div>
+    <div id="pay-step1">
+      <div class="section-label" style="margin-bottom:10px">Mode de paiement</div>
+      <div class="method-grid">
+        <div class="method-card" id="m-orange" onclick="selectMethod('orange')"><div class="method-icon">🟠</div><div class="method-name">Orange Money</div><div class="method-sub">Transfert mobile</div></div>
+        <div class="method-card" id="m-mtn" onclick="selectMethod('mtn')"><div class="method-icon">🟡</div><div class="method-name">MTN MoMo</div><div class="method-sub">Transfert mobile</div></div>
+        <div class="method-card" id="m-wave" onclick="selectMethod('wave')"><div class="method-icon">🔵</div><div class="method-name">Wave</div><div class="method-sub">Portefeuille mobile</div></div>
+        <div class="method-card" id="m-cash" onclick="selectMethod('cash')"><div class="method-icon">💵</div><div class="method-name">Espèces</div><div class="method-sub">Paiement direct</div></div>
+      </div>
+      <div class="form-group" style="margin-bottom:14px">
+        <label class="form-label">Numéro / nom du collecteur</label>
+        <input type="text" class="form-input" id="pay-phone" placeholder="ex: 07 00 00 00 00"/>
+      </div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button class="btn-cancel" onclick="document.getElementById('pay-modal').classList.remove('open')">Annuler</button>
+        <button class="btn-gold" onclick="goStep2()">Continuer →</button>
+      </div>
+    </div>
+    <div id="pay-step2" style="display:none">
+      <div class="pay-summary" id="pay-summary"></div>
+      <div style="font-size:13px;color:#666;margin-bottom:14px">En confirmant, le montant sera débité de votre solde et transféré au collecteur.</div>
+      <div class="modal-footer" style="justify-content:space-between">
+        <button class="btn-cancel" onclick="backStep1()">← Retour</button>
+        <button class="btn-gold" onclick="confirmPayment()">Confirmer le paiement</button>
+      </div>
+    </div>
+    <div id="pay-step3" style="display:none">
+      <div class="confirm-animation">
+        <div class="confirm-check">✅</div>
+        <div class="confirm-title">Paiement effectué !</div>
+        <div class="confirm-sub" id="confirm-detail"></div>
+        <div style="margin-top:16px;background:#f5f4f0;border-radius:8px;padding:12px;font-size:12px;color:#555;text-align:left;line-height:1.8" id="receipt"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary" onclick="closeAll()">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJIS=['👜','🎒','🔑','💳','👓','📱','💻','🎧','🐕','🐈','🧥','🧳','📁','🕶️','⌚','💍'];
+const METHODS={orange:'Orange Money',mtn:'MTN MoMo',wave:'Wave',cash:'Espèces'};
+const ADMIN_PWD='admin2024'; // ← changez ce mot de passe
+
+let wallet=25000;
+let isAdmin=false;
+let items=[
+  {id:1,type:'lost',title:'Portefeuille marron',cat:'Accessoire',emoji:'💳',lieu:'Marché central',date:'2025-03-08',desc:"Portefeuille en cuir marron avec carte d'identité et permis de conduire.",name:'Kouamé Assane',contact:'07 58 23 14',reward:5000,collector:'Aminata D.',status:'active'},
+  {id:2,type:'found',title:'Clés trouvées',cat:'Accessoire',emoji:'🔑',lieu:'Arrêt bus Plateau',date:'2025-03-10',desc:"Trousseau de 3 clés avec porte-clé rouge, trouvé à l'arrêt de bus.",name:'Aminata Diabaté',contact:'aminata@email.com',reward:0,collector:'',status:'active'},
+  {id:3,type:'lost',title:'iPhone 13 noir',cat:'Electronique',emoji:'📱',lieu:'Centre commercial',date:'2025-03-09',desc:'iPhone 13 noir avec coque transparente.',name:'Ibrahim Traoré',contact:'05 44 11 99',reward:5000,collector:'Jean-Pierre E.',status:'active'},
+  {id:4,type:'found',title:'Sac à dos bleu',cat:'Accessoire',emoji:'🎒',lieu:'Université Cocody',date:'2025-03-07',desc:"Sac bleu avec livres et cahiers, trouvé devant l'amphi B.",name:'Marie Koné',contact:'marie.kone@univ.ci',reward:2000,collector:'Fatou C.',status:'resolved',paidMethod:'wave',paidDate:'2025-03-08'},
+  {id:5,type:'lost',title:'Chien Labrador',cat:'Animal',emoji:'🐕',lieu:'Quartier Riviera',date:'2025-03-11',desc:'Labrador beige 3 ans, répond à "Rocco". Collier rouge.',name:'Jean-Pierre Eto',contact:'07 22 88 00',reward:5000,collector:'',status:'active'},
+  {id:6,type:'lost',title:'Lunettes de vue',cat:'Accessoire',emoji:'👓',lieu:'Restaurant Le Bon Coin',date:'2025-03-06',desc:'Monture noire, verres progressifs.',name:'Fatou Coulibaly',contact:'06 77 55 43',reward:3000,collector:'Kouamé A.',status:'active'},
+];
+let nextId=7,currentType='lost',selectedEmoji='🎒',currentItemId=null,selectedMethod=null;
+let pendingPhotos=[];  // base64 strings for current form
+
+function fmt(n){return n.toLocaleString('fr-FR')+' FCFA';}
+
+/* PHOTOS */
+function handlePhotos(e){
+  const files=Array.from(e.target.files).slice(0,3);
+  pendingPhotos=[];
+  const prev=document.getElementById('photo-previews');
+  prev.innerHTML='';
+  let done=0;
+  if(!files.length)return;
+  files.forEach((f,i)=>{
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      pendingPhotos[i]=ev.target.result;
+      done++;
+      renderPhotoPreviews();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderPhotoPreviews(){
+  const prev=document.getElementById('photo-previews');
+  prev.innerHTML=pendingPhotos.filter(Boolean).map((src,i)=>`
+    <div style="position:relative">
+      <img src="${src}" style="width:80px;height:80px;object-fit:cover;border-radius:8px;display:block;border:1px solid #ddd"/>
+      <button onclick="removePhoto(${i})" style="position:absolute;top:3px;right:3px;background:rgba(0,0,0,.55);color:white;border:none;border-radius:50%;width:22px;height:22px;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center">×</button>
+    </div>`).join('');
+}
+
+function removePhoto(i){
+  pendingPhotos.splice(i,1);
+  renderPhotoPreviews();
+}
+
+let modalPhotoIndex=0;
+function showModalPhoto(idx,photos){
+  modalPhotoIndex=idx;
+  document.getElementById('modal-main-photo').src=photos[idx];
+  document.querySelectorAll('.modal-thumb').forEach((t,i)=>t.classList.toggle('active',i===idx));
+}
+
+/* AUTH */
+function doLogin(){
+  const pwd=document.getElementById('login-pwd').value;
+  const inp=document.getElementById('login-pwd');
+  const err=document.getElementById('login-error');
+  if(pwd===ADMIN_PWD){
+    isAdmin=true;
+    document.getElementById('login-screen').style.display='none';
+    showAdminUI();
+    renderCards();
+  } else {
+    inp.classList.add('error');
+    err.classList.add('show');
+    inp.value='';
+    setTimeout(()=>{inp.classList.remove('error');err.classList.remove('show');},2500);
+  }
+}
+
+function enterVisitor(){
+  isAdmin=false;
+  document.getElementById('login-screen').style.display='none';
+  showVisitorUI();
+  renderCards();
+}
+
+function doLogout(){
+  isAdmin=false;
+  document.getElementById('login-pwd').value='';
+  document.getElementById('login-screen').style.display='flex';
+  switchTab('liste');
+  showVisitorUI();
+}
+
+function showAdminUI(){
+  document.getElementById('wallet-chip').style.display='flex';
+  document.getElementById('admin-badge-wrap').style.display='';
+  document.getElementById('logout-btn').style.display='';
+  document.getElementById('publish-tab-btn').classList.remove('tab-btn-locked');
+  updateWallet();
+}
+
+function showVisitorUI(){
+  document.getElementById('wallet-chip').style.display='none';
+  document.getElementById('admin-badge-wrap').style.display='none';
+  document.getElementById('logout-btn').style.display='none';
+  document.getElementById('publish-tab-btn').classList.add('tab-btn-locked');
+}
+
+function handlePublishClick(){
+  if(isAdmin){
+    switchTab('publier');
+  } else {
+    document.getElementById('locked-pwd').value='';
+    document.getElementById('locked-error').classList.remove('show');
+    document.getElementById('locked-pwd').classList.remove('error');
+    document.getElementById('locked-overlay').classList.add('open');
+  }
+}
+
+function doLockedLogin(){
+  const pwd=document.getElementById('locked-pwd').value;
+  const inp=document.getElementById('locked-pwd');
+  const err=document.getElementById('locked-error');
+  if(pwd===ADMIN_PWD){
+    isAdmin=true;
+    document.getElementById('locked-overlay').classList.remove('open');
+    showAdminUI();
+    switchTab('publier');
+    showToast('Connecté en tant qu\'admin !');
+  } else {
+    inp.classList.add('error');
+    err.classList.add('show');
+    inp.value='';
+    setTimeout(()=>{inp.classList.remove('error');err.classList.remove('show');},2500);
+  }
+}
+
+function toggleLoginEye(){
+  const i=document.getElementById('login-pwd');
+  i.type=i.type==='password'?'text':'password';
+}
+
+function toggleLockedEye(){
+  const i=document.getElementById('locked-pwd');
+  i.type=i.type==='password'?'text':'password';
+}
+/* END AUTH */
+
+function fmt(n){return n.toLocaleString('fr-FR')+' FCFA';}
+
+function init(){
+  document.getElementById('f-date').value=new Date().toISOString().split('T')[0];
+  renderEmojis();
+  // App starts on login screen — renderCards called after auth
+}
+
+function updateWallet(){document.getElementById('wallet-display').textContent=fmt(wallet);}
+
+function renderEmojis(){
+  document.getElementById('emoji-grid').innerHTML=EMOJIS.map(e=>
+    `<div class="emoji-opt${e===selectedEmoji?' selected':''}" onclick="selectEmoji('${e}')">${e}</div>`
+  ).join('');
+}
+function selectEmoji(e){selectedEmoji=e;renderEmojis();}
+
+function setPreset(v){
+  document.getElementById('f-reward').value=v>0?v:'';
+  document.querySelectorAll('.reward-preset').forEach((b,i)=>{
+    b.classList.toggle('active',[0,1000,2000,3000,5000][i]===v);
+  });
+}
+function clearPresets(){document.querySelectorAll('.reward-preset').forEach(b=>b.classList.remove('active'));}
+function clampReward(){
+  const inp=document.getElementById('f-reward');
+  let v=parseInt(inp.value)||0;
+  if(v>5000){inp.value=5000;showToast('Maximum : 5 000 FCFA');}
+  clearPresets();
+}
+
+function setType(t){
+  currentType=t;
+  document.getElementById('btn-lost').className='type-btn'+(t==='lost'?' active-lost':'');
+  document.getElementById('btn-found').className='type-btn'+(t==='found'?' active-found':'');
+}
+
+function switchTab(tab){
+  if(tab==='publier'&&!isAdmin){handlePublishClick();return;}
+  ['liste','publier','collecteurs'].forEach(t=>document.getElementById('tab-'+t).style.display=t===tab?'':'none');
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['liste','publier','collecteurs'][i]===tab));
+  if(tab==='liste')renderCards();
+  if(tab==='collecteurs')renderLeaderboard();
+}
+
+function renderCards(){
+  const q=document.getElementById('search-input').value.toLowerCase();
+  const ft=document.getElementById('filter-type').value;
+  const fc=document.getElementById('filter-cat').value;
+  let filtered=items.filter(it=>{
+    const mQ=!q||it.title.toLowerCase().includes(q)||it.lieu.toLowerCase().includes(q)||(it.desc||'').toLowerCase().includes(q);
+    const mT=ft==='all'||(ft==='resolved'&&it.status==='resolved')||(ft!=='resolved'&&it.type===ft&&it.status!=='resolved');
+    const mC=fc==='all'||it.cat===fc;
+    return mQ&&mT&&mC;
+  });
+  document.getElementById('count-lost').textContent=items.filter(i=>i.type==='lost'&&i.status==='active').length;
+  document.getElementById('count-found').textContent=items.filter(i=>i.type==='found'&&i.status==='active').length;
+  document.getElementById('count-resolved').textContent=items.filter(i=>i.status==='resolved').length;
+  const totalPaid=items.filter(i=>i.status==='resolved'&&i.reward>0).reduce((s,i)=>s+i.reward,0);
+  document.getElementById('count-rewards').textContent=totalPaid.toLocaleString('fr-FR');
+  const grid=document.getElementById('items-grid');
+  if(!filtered.length){grid.innerHTML='<div class="empty-state"><div class="big-icon">🔍</div><p>Aucune annonce trouvée</p></div>';return;}
+  grid.innerHTML=filtered.map(it=>{
+    const badge=it.status==='resolved'?'Retrouvé':it.type==='lost'?'Perdu':'Trouvé';
+    const bc=it.status==='resolved'?'badge-resolved':it.type==='lost'?'badge-lost':'badge-found';
+    const d=new Date(it.date).toLocaleDateString('fr-FR',{day:'2-digit',month:'short'});
+    const ribbon=it.reward>0?`<div class="reward-ribbon">🏆 ${it.reward.toLocaleString('fr-FR')} FCFA</div>`:'';
+    const imgSection=it.photos&&it.photos.length
+      ? `<img class="item-img-photo" src="${it.photos[0]}" alt="${it.title}"/>`
+      : `<div class="item-img-fallback">${it.emoji}</div>`;
+    return `<div class="item-card" onclick="openModal(${it.id})">
+      ${ribbon}
+      ${imgSection}
+      <div class="item-body">
+        <div class="item-badges">
+          <span class="badge ${bc}">${badge}</span>
+          <span style="font-size:11px;color:#aaa">${it.cat}</span>
+          ${it.reward>0&&it.status!=='resolved'?'<span class="badge badge-reward">Récompense</span>':''}
+        </div>
+        <div class="item-title">${it.title}</div>
+        <div class="item-meta"><span>📍 ${it.lieu}</span><span>👤 ${it.name}</span></div>
+      </div>
+      <div class="item-footer">
+        <span class="date-tag">${d}</span>
+        <button class="contact-btn" onclick="event.stopPropagation();openModal(${it.id})">Voir détails</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openModal(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  currentItemId=id;
+  // Photo gallery or emoji
+  const photoSection=document.getElementById('modal-photo-section');
+  const emojiEl=document.getElementById('modal-emoji');
+  if(it.photos&&it.photos.length){
+    emojiEl.style.display='none';
+    const thumbs=it.photos.map((src,i)=>
+      `<img class="modal-thumb${i===0?' active':''}" src="${src}" onclick="showModalPhoto(${i},items.find(x=>x.id===${it.id}).photos)"/>`
+    ).join('');
+    photoSection.innerHTML=`
+      <img id="modal-main-photo" class="modal-photo" src="${it.photos[0]}"/>
+      ${it.photos.length>1?`<div class="modal-photo-gallery">${thumbs}</div>`:''}
+    `;
+  } else {
+    photoSection.innerHTML='';
+    emojiEl.style.display='';
+    emojiEl.textContent=it.emoji;
+  }
+  document.getElementById('modal-title').textContent=it.title;
+  const badge=it.status==='resolved'?'Retrouvé':it.type==='lost'?'Perdu':'Trouvé';
+  const bc=it.status==='resolved'?'badge-resolved':it.type==='lost'?'badge-lost':'badge-found';
+  document.getElementById('modal-badge').className='badge '+bc;
+  document.getElementById('modal-badge').textContent=badge;
+  document.getElementById('modal-cat').textContent=it.cat;
+  document.getElementById('modal-lieu').textContent=it.lieu;
+  document.getElementById('modal-date').textContent=new Date(it.date).toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('modal-desc').textContent=it.desc||'Aucune description.';
+  document.getElementById('modal-name').textContent=it.name;
+  document.getElementById('modal-contact').textContent=it.contact;
+  const rb=document.getElementById('modal-reward-box');
+  if(it.reward>0){rb.style.display='';document.getElementById('modal-reward-amount').textContent=fmt(it.reward);}
+  else rb.style.display='none';
+  const btn=document.getElementById('btn-resolve');
+  if(!isAdmin){btn.style.display='none';}
+  else if(it.status==='resolved'){btn.textContent='✓ Récompense déjà versée';btn.disabled=true;btn.style.display='';btn.style.opacity='.5';}
+  else{btn.textContent='✓ Confirmer & Récompenser';btn.disabled=false;btn.style.display='';btn.style.opacity='1';}
+  document.getElementById('modal').classList.add('open');
+}
+
+function closeModal(e){if(e.target.id==='modal')document.getElementById('modal').classList.remove('open');}
+
+function openPayModal(){
+  if(!isAdmin){showToast('Réservé à l\'administrateur.');return;}
+  const it=items.find(i=>i.id===currentItemId);if(!it)return;
+  document.getElementById('modal').classList.remove('open');
+  selectedMethod=null;
+  document.getElementById('pay-phone').value=it.collector||it.contact||'';
+  document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('pay-step1').style.display='';
+  document.getElementById('pay-step2').style.display='none';
+  document.getElementById('pay-step3').style.display='none';
+  document.getElementById('step1-label').className='pay-step active';
+  document.getElementById('step2-label').className='pay-step';
+  document.getElementById('step3-label').className='pay-step';
+  document.getElementById('pay-modal').classList.add('open');
+}
+
+function closePayModal(e){if(e.target.id==='pay-modal')document.getElementById('pay-modal').classList.remove('open');}
+
+function selectMethod(m){
+  selectedMethod=m;
+  document.querySelectorAll('.method-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('m-'+m).classList.add('selected');
+}
+
+function goStep2(){
+  if(!selectedMethod){showToast('Choisissez un mode de paiement.');return;}
+  const it=items.find(i=>i.id===currentItemId);
+  const reward=it.reward||0;
+  const commission=Math.round(reward*0.05);
+  const net=reward-commission;
+  document.getElementById('pay-summary').innerHTML=
+    `<div class="pay-row"><span>Objet</span><span>${it.title}</span></div>`+
+    `<div class="pay-row"><span>Collecteur</span><span>${document.getElementById('pay-phone').value||'—'}</span></div>`+
+    `<div class="pay-row"><span>Mode</span><span>${METHODS[selectedMethod]}</span></div>`+
+    `<div class="pay-row"><span>Récompense brute</span><span>${fmt(reward)}</span></div>`+
+    `<div class="pay-row"><span style="color:#666">Commission (5%)</span><span style="color:#993C1D">− ${fmt(commission)}</span></div>`+
+    `<div class="pay-row"><span>Montant net collecteur</span><span style="color:#0F6E56">${fmt(net)}</span></div>`;
+  document.getElementById('pay-step1').style.display='none';
+  document.getElementById('pay-step2').style.display='';
+  document.getElementById('step1-label').className='pay-step done';
+  document.getElementById('step2-label').className='pay-step active';
+}
+
+function backStep1(){
+  document.getElementById('pay-step2').style.display='none';
+  document.getElementById('pay-step1').style.display='';
+  document.getElementById('step1-label').className='pay-step active';
+  document.getElementById('step2-label').className='pay-step';
+}
+
+function confirmPayment(){
+  const it=items.find(i=>i.id===currentItemId);if(!it)return;
+  if(wallet<(it.reward||0)){showToast('Solde insuffisant pour payer la récompense.');return;}
+  wallet-=(it.reward||0);
+  it.status='resolved';
+  it.paidMethod=selectedMethod;
+  it.paidDate=new Date().toISOString().split('T')[0];
+  const net=(it.reward||0)-Math.round((it.reward||0)*0.05);
+  const ref='TRX'+Date.now().toString().slice(-8).toUpperCase();
+  const phone=document.getElementById('pay-phone').value||'Collecteur';
+  document.getElementById('confirm-detail').textContent=`${fmt(net)} envoyés à ${phone} via ${METHODS[selectedMethod]}`;
+  document.getElementById('receipt').innerHTML=
+    `<strong>Reçu de paiement</strong><br>`+
+    `Référence : ${ref}<br>`+
+    `Date : ${new Date().toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'})}<br>`+
+    `Objet retrouvé : ${it.title}<br>`+
+    `Collecteur : ${phone}<br>`+
+    `Montant versé : ${fmt(net)}<br>`+
+    `Commission plateforme : ${fmt(Math.round((it.reward||0)*0.05))}<br>`+
+    `Méthode : ${METHODS[selectedMethod]}`;
+  document.getElementById('pay-step2').style.display='none';
+  document.getElementById('pay-step3').style.display='';
+  document.getElementById('step2-label').className='pay-step done';
+  document.getElementById('step3-label').className='pay-step active';
+  updateWallet();renderCards();renderLeaderboard();
+}
+
+function closeAll(){
+  document.getElementById('pay-modal').classList.remove('open');
+  showToast('Récompense versée avec succès !');
+}
+
+function submitForm(){
+  if(!isAdmin){showToast('Action réservée à l\'administrateur.');return;}
+  const title=document.getElementById('f-title').value.trim();
+  if(!title){showToast('Veuillez saisir un titre.');return;}
+  const reward=parseInt(document.getElementById('f-reward').value)||0;
+  if(reward>5000){showToast('La récompense ne peut pas dépasser 5 000 FCFA.');return;}
+  if(reward>wallet){showToast('Récompense supérieure à votre solde ('+fmt(wallet)+').');return;}
+  items.unshift({
+    id:nextId++,type:currentType,title,
+    cat:document.getElementById('f-cat').value,
+    emoji:selectedEmoji,
+    photos:pendingPhotos.filter(Boolean).slice(0,3),
+    lieu:document.getElementById('f-lieu').value||'Lieu non précisé',
+    date:document.getElementById('f-date').value||new Date().toISOString().split('T')[0],
+    desc:document.getElementById('f-desc').value,
+    name:document.getElementById('f-name').value||'Anonyme',
+    contact:document.getElementById('f-contact').value||'Non renseigné',
+    reward,collector:'',status:'active'
+  });
+  ['f-title','f-desc','f-lieu','f-name','f-contact','f-reward'].forEach(id=>document.getElementById(id).value='');
+  pendingPhotos=[];
+  document.getElementById('photo-previews').innerHTML='';
+  document.getElementById('f-photos').value='';
+  clearPresets();document.querySelectorAll('.reward-preset')[0].classList.add('active');
+  switchTab('liste');showToast('Annonce publiée avec succès !');
+}
+
+function renderLeaderboard(){
+  const map={};
+  items.filter(i=>i.status==='resolved').forEach(it=>{
+    const n=it.collector||it.name;
+    if(!map[n])map[n]={name:n,count:0,earned:0};
+    map[n].count++;map[n].earned+=it.reward||0;
+  });
+  const sorted=Object.values(map).sort((a,b)=>b.earned-a.earned||b.count-a.count);
+  const board=document.getElementById('leaderboard');
+  if(!sorted.length){board.innerHTML='<div class="empty-state"><div class="big-icon">🏆</div><p>Aucun collecteur pour l\'instant</p></div>';return;}
+  board.innerHTML=sorted.map((c,i)=>{
+    const initials=c.name.split(' ').map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    const rc=i===0?'r1':i===1?'r2':i===2?'r3':'';
+    return `<div class="collector-card">
+      <div class="collector-rank ${rc}">${medal}</div>
+      <div class="collector-avatar">${initials}</div>
+      <div class="collector-info">
+        <div class="collector-name">${c.name}</div>
+        <div class="collector-stats">🎯 ${c.count} objet${c.count>1?'s':''} retrouvé${c.count>1?'s':''}</div>
+      </div>
+      <div class="collector-earned">${c.earned>0?fmt(c.earned):'Bénévole'}</div>
+    </div>`;
+  }).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3200);
+}
+
+init();
+</script>
+</body>
+</html>
